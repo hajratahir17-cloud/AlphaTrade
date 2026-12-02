@@ -323,7 +323,8 @@ def _execute_trade(state, wallet, action, usd_amount, price, gold_units_estimate
     reason_text = " (stop-loss)" if reason == "STOP_LOSS" else ""
     notifications.add_notification(
         wallet, "automated_trade",
-        f"Automated trading executed a {action}{reason_text}: {units:.4f} oz of gold (${usd_amount:,.2f}) at ${price:,.2f}."
+        f"Automated trading executed a {action}{reason_text}: {units:.4f} oz of gold (${usd_amount:,.2f}) at ${price:,.2f}. "
+        f"The model found this signal confident enough to act on - you can place the same {action} manually, with your own wallet, if you want to."
     )
     return units
 
