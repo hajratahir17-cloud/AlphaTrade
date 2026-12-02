@@ -1,0 +1,16 @@
+[Unit]
+Description=AlphaTrade Next.js frontend (production build)
+After=network.target
+
+[Service]
+Type=simple
+User=alphatrade
+WorkingDirectory=/home/alphatrade/alphatrade/alphatrade_frontend
+Environment="NODE_ENV=production"
+Environment="PORT=3000"
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,71 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useWallet } from "@solana/wallet-adapter-react"
+import { Navbar } from "@/components/layout/navbar"
+import { AnimatedBackground } from "@/components/layout/glass-card"
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const { connected, connecting } = useWallet()
+  const router = useRouter()
+
+  // The wallet provider has autoConnect enabled, so a returning user's
+  // wallet reconnects silently a moment after mount - give that a brief
+  // grace period before deciding "not connected" and bouncing them back
+  // to the landing page, otherwise every refresh would flash-redirect a
+  // genuinely-connected user before autoConnect has a chance to resolve.
+  const [graceOver, setGraceOver] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setGraceOver(true), 400)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Hard upper bound on top of the grace period above: on a cold, direct
+  // page load (not client-side Link navigation), the wallet-adapter's
+  // autoConnect can occasionally leave `connecting` stuck true and never
+  // settle to either true or false connected - which otherwise left users
+  // stuck on "Connect your wallet to continue..." forever, with no escape
+  // except manually editing the URL back to "/". After this timeout we
+  // stop waiting on `connecting` entirely and decide from `connected` alone.
+  const [forceTimedOut, setForceTimedOut] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setForceTimedOut(true), 6000)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Same effect covers both cases: no wallet connected on arrival, AND a
+  // wallet that was connected but got disconnected while inside the app
+  // (locked extension, manual disconnect, revoked session) - either way
+  // `connected` goes false and this sends them back to connect again.
+  useEffect(() => {
+    if (!connected && graceOver && (forceTimedOut || !connecting)) {
+      router.replace("/")
+    }
+  }, [graceOver, forceTimedOut, connecting, connected, router])
+
+  if (!connected) {
+    return (
+      <div className="min-h-screen flex items-center justify-center relative">
+        <AnimatedBackground static />
+        <p className="text-sm text-muted-foreground relative z-10">Connect your wallet to continue...</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col relative">
+      <AnimatedBackground static />
+      <Navbar />
+      <main className="flex-1 p-6 pt-24">
+        <div className="mx-auto max-w-[1800px] relative z-10">
+          {children}
+        </div>
+      </main>
+    </div>
+  )
+}

@@ -1,0 +1,19 @@
+skip_local_validator = true
+
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+alphatrade_onchain = "FCDefxnmkGwTREg2FzRLHybDi5TavpLoh41otvoNx8HU"
+
+[provider]
+cluster = "devnet"
+wallet = "/mnt/d/Desktop/ALPHA_TRADE/solana/alphatrade-devnet.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

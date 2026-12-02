@@ -1,0 +1,159 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+.next/
+node_modules/
+*.h5
+*.gz
+*.npy
+*.log
+
+# Editor/tool-local settings - machine-specific, never shared.
+.claude/
+
+# Research and scratch work - useful locally, not needed to run or
+# deploy the app. See deploy/ for what actually gets shipped.
+research/
+scratchpad/
+review_package/
+catboost_info/
+backtest_by_year/
+gold_price_results/
+
+# Runtime-generated state - a fresh deploy should start empty, not
+# inherit whatever test data was on the dev machine.
+alphatrade_backend/audit_log.db
+alphatrade_backend/temp_reports/
+alphatrade_backend/alerts.json
+alphatrade_backend/automated_portfolios.json
+alphatrade_backend/manual_portfolio.json
+alphatrade_backend/manual_portfolios.json
+alphatrade_backend/notifications.json
+alphatrade_backend/paper_portfolio.json
+alphatrade_backend/platform_revenue.json
+
+# Backtest-investigation result caches - evidence from research, not
+# read by the running app.
+alphatrade_backend/*_results.json
+*_results.jsonl
+*_results_scored.jsonl
+
+# Superseded/dead model artifacts - not loaded by math_engine.py at
+# runtime (confirmed via direct grep of every joblib.load/model path).
+alphatrade_5min_direction_costaware_*.pkl
+alphatrade_price_direction_features.pkl
+alphatrade_gold_multihorizon_macro_*.pkl
+*_selected_features.pkl
+*.keras
+
+# Unused/leftover datasets - not read by the live backend (confirmed
+# via grep of main.py/math_engine.py's actual data file paths).
+annual.txt
+Gold_Price_MCX.csv
+gld_price_data.csv
+gold-dataset-sinha-khandait.csv
+alpha_gold_prices_extended.csv
+alpha_xauusd_daily_dummy.csv
+alpha_macro_data_dummy.csv
+backtest_headlines_clean.csv
+backtest_headlines_final.csv
+alpha_modern_news.csv
+alpha_modern_news_filtered.csv
+alpha_gold_news_2017_2020.csv
+alpha_cot_gold.csv
+alpha_cot_gold_fresh.csv
+alpha_dxy.csv
+alpha_fed_rate.csv
+alpha_oil_termstructure.csv
+alpha_paxg_orderflow.csv
+alpha_pkr.csv
+alpha_real_yields_fred.csv
+alphatrade_sentiment_test.jsonl
+alphatrade_sentiment_train.jsonl
+dual_signal_daily_log.jsonl
+dual_signal_short_daily_log.jsonl
+gold_price_prediction_v2.ipynb
+
+# Orphaned duplicates of files that already live inside
+# alphatrade_frontend/ (its own tsconfig.json/next-env.d.ts are tracked
+# there, not at repo root).
+/tsconfig.json
+/next-env.d.ts
+
+# Dead research/backtest scripts that ended up loose inside
+# alphatrade_backend/ instead of research/ - confirmed not imported by
+# any live module (main.py, automated_trading.py, math_engine.py, etc.).
+alphatrade_backend/bot_backtest_all_horizons.py
+alphatrade_backend/dataset_pattern_analysis.py
+alphatrade_backend/dollar_bars_test.py
+alphatrade_backend/gold_silver_ratio_test.py
+alphatrade_backend/intraday_trend_engine_v3.py
+alphatrade_backend/mtf_trend_pullback_backtest.py
+alphatrade_backend/multi_model_multi_fold_5min.py
+alphatrade_backend/n_candle_sl_backtest.py
+alphatrade_backend/opening_range_breakout.py
+alphatrade_backend/orderflow_predictive_test.py
+alphatrade_backend/pattern_tp_sl_backtest.py
+alphatrade_backend/real_dollar_backtest.py
+alphatrade_backend/reversion_strategy_backtest.py
+alphatrade_backend/swing_bot_backtest.py
+alphatrade_backend/tp_sl_direction_backtest.py
+alphatrade_backend/train_5min_cost_aware.py
+alphatrade_backend/train_5min_orderflow.py
+alphatrade_backend/vol_gated_fade_strategy.py
+alphatrade_backend/backtest_lstm_notebook.py
+alphatrade_backend/backtest_meta_label_v3.py
+alphatrade_backend/fetch_5min_with_volume.py
+alphatrade_backend/macro_trend_vol_engine.py
+alphatrade_backend/macro_trend_vol_engine_v2.py
+alphatrade_backend/macro_trend_vol_engine_v3.py
+alphatrade_backend/*_stdout.txt
+alphatrade_backend/*_stderr.txt
+alphatrade_frontend/*_stdout.txt
+alphatrade_frontend/*_stderr.txt
+
+# Dev-run logs and build caches, never source.
+alphatrade_frontend/.claude/
+alphatrade_frontend/*.log
+alphatrade_frontend/tsconfig.tsbuildinfo
+alphatrade_frontend/pnpm-lock.yaml
+solana/alphatrade_onchain/scripts/arbitrage-bot.log
+solana/alphatrade_onchain/scripts/arbitrage-bot.mjs
+solana/alphatrade_onchain/scripts/arbitrage-log.json
+solana/alphatrade_onchain/scripts/*.log
+
+# Solana private keys - never commit these, they control the real
+# treasury/pool/program-upgrade authority. alphatrade-devnet.json is the
+# admin keypair; *-keypair.json covers Anchor's generated program keypairs.
+alphatrade-devnet.json
+*-keypair.json
+solana/alphatrade_onchain/target/
+
+# Large one-off research/training artifacts (NOT read by the running app
+# at runtime - the small alpha_*.csv files it actually reads are well
+# under GitHub's 100MB limit and stay tracked). Found via a direct size
+# scan: these alone were over 2GB and would have hard-failed a GitHub
+# push (100MB/file limit, no LFS configured).
+xau_5min_2012_2016_features.csv
+alpha_raw_news.csv
+
+# Other people's GitHub repos cloned temporarily to study their
+# methodology during research this session - not part of this project.
+repo_reference_lstm/
+repo_reference_pullback/
+repo_reference_rl/
+repo_reference_rl_part1/
+kaggle_gold_m1/
+gold-price-prediction/
+
+# Pip wheels and zipped repo clones picked up accidentally - never
+# meant to be committed, trivially re-downloadable/re-cloneable.
+*.whl
+lstm_repo_fresh.zip
+pullback_repo.zip
+
+# Raw downloaded Binance PAXG/USDT daily archives - only used by two
+# one-off research scripts (dollar_bars_test.py, orderflow_predictive_test.py),
+# not the live backend, and re-fetchable via fetch_paxg_orderflow.py.
+alphatrade_backend/orderflow_data/
