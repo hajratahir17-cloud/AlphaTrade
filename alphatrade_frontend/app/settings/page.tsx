@@ -41,7 +41,7 @@ export default function SettingsPage() {
   
   return (
     <div className="min-h-screen flex flex-col">
-      <AnimatedBackground />
+      <AnimatedBackground static />
       <Navbar />
       <main className="flex-1 pt-20 pb-8 px-4 md:px-6">
         <div className="mx-auto max-w-4xl space-y-6">

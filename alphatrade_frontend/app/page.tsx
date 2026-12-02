@@ -91,7 +91,7 @@ export default function LandingPage() {
 
   return (
     <div ref={targetRef} className="relative min-h-screen overflow-x-hidden">
-      <AnimatedBackground />
+      <AnimatedBackground static />
 
       <motion.nav
         initial={{ y: -100, opacity: 0 }}

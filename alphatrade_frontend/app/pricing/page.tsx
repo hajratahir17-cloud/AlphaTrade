@@ -166,7 +166,7 @@ export default function PricingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      <AnimatedBackground />
+      <AnimatedBackground static />
 
       <motion.nav
         initial={{ y: -100, opacity: 0 }}
