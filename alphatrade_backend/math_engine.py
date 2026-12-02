@@ -12,7 +12,6 @@ import numpy as np
 import pandas as pd
 import pandas_ta as ta
 import joblib
-import tensorflow as tf
 import live_price_feed
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # ALPHA_TRADE folder
