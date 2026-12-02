@@ -37,7 +37,10 @@ alphatrade_backend/platform_revenue.json
 # read by the running app.
 alphatrade_backend/*_results.json
 *_results.jsonl
-*_results_scored.jsonl
+
+# NOTE: backtest_2018/2019/2020_results_scored.jsonl are NOT ignored -
+# /api/news in main.py uses these as its final fallback data source
+# when the live Hugging Face / NewsAPI+FinBERT paths are unavailable.
 
 # Superseded/dead model artifacts - not loaded by math_engine.py at
 # runtime (confirmed via direct grep of every joblib.load/model path).
