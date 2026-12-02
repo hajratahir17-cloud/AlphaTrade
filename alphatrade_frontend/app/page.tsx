@@ -317,7 +317,7 @@ export default function LandingPage() {
                 const email = (form.elements.namedItem("email") as HTMLInputElement).value
                 const question = (form.elements.namedItem("question") as HTMLInputElement).value
                 try {
-                  const res = await fetch("https://formspree.io/f/mjyyblye", {
+                  const res = await fetch("https://formspree.io/f/xnpderqv", {
                     method: "POST",
                     headers: { Accept: "application/json", "Content-Type": "application/json" },
                     body: JSON.stringify({

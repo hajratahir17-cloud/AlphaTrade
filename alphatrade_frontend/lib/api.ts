@@ -1,7 +1,7 @@
 // Real backend client - talks to the actual FastAPI server (alphatrade_backend/main.py),
 // which runs the validated price/sentiment models. No mock data here.
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000"
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000"
 
 // Informational only - does not drive the trade decision. An honest
 // re-test found sentiment has no real directional edge, so it is now
