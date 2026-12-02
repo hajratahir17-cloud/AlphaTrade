@@ -173,17 +173,6 @@ function SentimentCardBody({ report }: { report: NonNullable<ReturnType<typeof u
       </div>
       )}
 
-      {!isNextDayView && selected && (
-        <>
-          <p className="text-[11px] text-[#EAB308] font-semibold -mt-2 mb-1 text-center">
-            Informational only - not wired to any automated trading
-          </p>
-          <p className="text-[11px] text-muted-foreground mb-4 text-center">
-            {`Viewing the ${TIMEFRAME_OPTIONS.find((o) => o.key === viewTimeframe)?.label} model's own call (as of ${selected.as_of?.slice(11, 16) ?? selected.as_of}). Six different exit strategies were honestly backtested on 5/15/30-min and all lost money net of real trading costs - the system's actual BUY/SELL decision and automated trading both only ever use the Next Day model and longer, validated horizons.`}
-          </p>
-        </>
-      )}
-
       <div className="border-t border-[#2A2A2A] mt-4 pt-3">
         <div className="flex items-center justify-between text-[11px]">
           <span className="text-muted-foreground">DRIVEN BY</span>
@@ -278,9 +267,6 @@ function SentimentCardBody({ report }: { report: NonNullable<ReturnType<typeof u
           </div>
         )}
 
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          {report.five_min_health.message}
-        </p>
       </div>
 
       {/* Sentiment Analysis - informational only, does not drive the decision above.
