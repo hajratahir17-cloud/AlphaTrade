@@ -82,8 +82,8 @@ export function OrbitScene() {
           <motion.div
             className="absolute inset-0"
             style={{ transformStyle: "preserve-3d" }}
-            animate={isInView ? { rotateZ: 360 } : {}}
-            transition={{ duration: 70, repeat: Infinity, ease: "linear", delay: 1.8 }}
+            animate={isInView ? { rotateZ: 25 } : {}}
+            transition={{ duration: 3, ease: "easeOut", delay: 1.8 }}
           >
             {/* Rings drop in from above, outer ring first, then assemble inward */}
             {Array.from({ length: RING_COUNT }).map((_, i) => {
