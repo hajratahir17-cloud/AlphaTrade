@@ -310,28 +310,18 @@ export default function LandingPage() {
               Reach out directly and we'll get back to you.
             </p>
             <form
-              onSubmit={async (e) => {
+              onSubmit={(e) => {
                 e.preventDefault()
-                setContactStatus("sending")
                 const form = e.currentTarget
                 const email = (form.elements.namedItem("email") as HTMLInputElement).value
                 const question = (form.elements.namedItem("question") as HTMLInputElement).value
-                try {
-                  const res = await fetch("https://formspree.io/f/xnpderqv", {
-                    method: "POST",
-                    headers: { Accept: "application/json", "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      email,
-                      message: question,
-                      wallet: publicKey ? publicKey.toBase58() : "Not connected",
-                    }),
-                  })
-                  if (!res.ok) throw new Error("Request failed")
-                  setContactStatus("sent")
-                  form.reset()
-                } catch {
-                  setContactStatus("error")
-                }
+                const wallet = publicKey ? publicKey.toBase58() : "Not connected"
+                const body = `From: ${email}\nWallet: ${wallet}\n\n${question}`
+                window.location.href = `mailto:hajratahir17@gmail.com?subject=${encodeURIComponent(
+                  "AlphaTrade question"
+                )}&body=${encodeURIComponent(body)}`
+                setContactStatus("sent")
+                form.reset()
               }}
               className="flex flex-col gap-3 text-left"
             >
