@@ -6,7 +6,7 @@ import { useWallet } from "@solana/wallet-adapter-react"
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/layout/glass-card"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
-import { Bot, Lock, TrendingUp, TrendingDown, Minus, Info, ChevronDown, Calendar, CalendarDays, Repeat, Clock } from "lucide-react"
+import { Bot, Lock, TrendingUp, TrendingDown, Minus, Info, Calendar, CalendarDays, Repeat, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { api, formatUSD, type AutomatedPortfolio, type AutomatedProfile } from "@/lib/api"
 import { useWalletAuth } from "@/lib/use-wallet-auth"
@@ -77,9 +77,6 @@ export default function AutomatedTradingPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [selectedProfile, setSelectedProfile] = useState<AutomatedProfile>("swing")
-  const [killSwitchInput, setKillSwitchInput] = useState("10")
-  const [killSwitchBusy, setKillSwitchBusy] = useState(false)
-  const [showAdvanced, setShowAdvanced] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
 
   const refresh = useCallback(() => {
@@ -95,24 +92,6 @@ export default function AutomatedTradingPage() {
   useEffect(() => {
     if (portfolio?.profile) setSelectedProfile(portfolio.profile)
   }, [portfolio?.profile])
-
-  useEffect(() => {
-    if (portfolio?.kill_switch_pct != null) setKillSwitchInput(String(portfolio.kill_switch_pct))
-  }, [portfolio?.kill_switch_pct])
-
-  const applyKillSwitch = (pct: number | null) => {
-    setKillSwitchBusy(true)
-    setError(null)
-    ensureAuthenticated()
-      .then((token) => api.setAutomatedKillSwitch(token, pct))
-      .catch((e) => {
-        if (!String(e).includes("401")) throw e
-        return ensureAuthenticated(true).then((token) => api.setAutomatedKillSwitch(token, pct))
-      })
-      .then(setPortfolio)
-      .catch((e) => setError(String(e)))
-      .finally(() => setKillSwitchBusy(false))
-  }
 
   const toggle = () => {
     if (!portfolio) return
@@ -272,49 +251,6 @@ export default function AutomatedTradingPage() {
                     <p className="text-[11px] text-[#FBBF24] mt-2">Turn off to change strategy.</p>
                   )}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced((v) => !v)}
-                  className="w-full flex items-center justify-between py-2 mb-2 text-xs text-muted-foreground hover:text-white transition-colors"
-                >
-                  <span>Advanced: kill switch{portfolio.kill_switch_pct != null ? ` (${portfolio.kill_switch_pct}% set)` : ""}</span>
-                  <ChevronDown className={cn("size-3.5 transition-transform", showAdvanced && "rotate-180")} />
-                </button>
-
-                {showAdvanced && (
-                <div className="mb-5 pb-5 border-b border-[#2A2A2A]">
-                  <div className="flex items-center gap-2">
-                    <div className="relative w-24">
-                      <input
-                        type="number"
-                        min={1}
-                        max={100}
-                        value={killSwitchInput}
-                        onChange={(e) => setKillSwitchInput(e.target.value)}
-                        className="w-full bg-[#1A1A1A] border border-[rgba(255,255,255,0.1)] rounded-lg px-3 py-1.5 text-sm text-white font-mono"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={killSwitchBusy || !Number(killSwitchInput)}
-                      onClick={() => applyKillSwitch(Number(killSwitchInput))}
-                    >
-                      {portfolio.kill_switch_pct != null ? "Update" : "Enable"}
-                    </Button>
-                    {portfolio.kill_switch_pct != null && (
-                      <Button size="sm" variant="ghost" disabled={killSwitchBusy} onClick={() => applyKillSwitch(null)}>
-                        Clear
-                      </Button>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-2">
-                    Auto-stops the bot if the account drops this much.
-                  </p>
-                </div>
-                )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="glass-subtle rounded-xl p-3">
