@@ -15,6 +15,13 @@ export default function DashboardLayout({
   const { publicKey, connected, connecting } = useWallet()
   const router = useRouter()
 
+  // Some real Solflare sessions populate `publicKey` correctly but never
+  // flip the separate `connected` boolean true (a known wallet-adapter
+  // quirk, not something fixable from this app's side) - treat having a
+  // real public key as sufficient proof of being connected everywhere
+  // below, instead of trusting `connected` alone.
+  const isConnected = connected || !!publicKey
+
   // No subscription = no entry, even with a connected wallet. Checked
   // once per wallet, right here in the shared layout, so every page
   // under /dashboard is covered by a single gate instead of relying on
@@ -37,7 +44,7 @@ export default function DashboardLayout({
   // only ever be exited via the explicit Disconnect action, never by
   // accidentally navigating backward out of it. Every "back" press just
   // re-pushes the current URL, so the user stays put.
-  const trapped = connected && tier !== null && tier !== "NONE"
+  const trapped = isConnected && tier !== null && tier !== "NONE"
   useEffect(() => {
     if (!trapped) return
     window.history.pushState(null, "", window.location.href)
@@ -77,12 +84,12 @@ export default function DashboardLayout({
   // (locked extension, manual disconnect, revoked session) - either way
   // `connected` goes false and this sends them back to connect again.
   useEffect(() => {
-    if (!connected && graceOver && (forceTimedOut || !connecting)) {
+    if (!isConnected && graceOver && (forceTimedOut || !connecting)) {
       router.replace("/")
     }
-  }, [graceOver, forceTimedOut, connecting, connected, router])
+  }, [graceOver, forceTimedOut, connecting, isConnected, router])
 
-  if (!connected) {
+  if (!isConnected) {
     return (
       <div className="min-h-screen flex items-center justify-center relative">
         <AnimatedBackground static />
