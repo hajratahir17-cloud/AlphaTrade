@@ -3,13 +3,21 @@
 import { useMemo } from "react"
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react"
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui"
+import { PhantomWalletAdapter, SolflareWalletAdapter } from "@solana/wallet-adapter-wallets"
 import { clusterApiUrl } from "@solana/web3.js"
 import "@solana/wallet-adapter-react-ui/styles.css"
 
 /**
- * Real Solana wallet connection - Phantom and Solflare both implement the
- * Wallet Standard, so they're auto-detected with an empty wallets array;
- * no per-wallet adapter packages needed (those are legacy/deprecated).
+ * Real Solana wallet connection. Phantom and Solflare both implement the
+ * Wallet Standard in theory, so an empty wallets array (pure auto-detection)
+ * works for Phantom in practice - but some real Solflare extension builds
+ * have incomplete/inconsistent Wallet Standard registration, which showed
+ * up as: the modal reports a public key, but the rest of the app's
+ * useWallet() never sees `connected` become true. Explicit adapters below
+ * are the standard, reliable fix for that class of issue - they don't
+ * replace Wallet Standard auto-detection, they just guarantee these two
+ * specific wallets always work even if a given browser's auto-detection
+ * doesn't fully register them.
  *
  * devnet: the AlphaTrade on-chain program (trade records, subscription
  * payments) is deployed on devnet only, using fake/test SOL - this must
@@ -30,10 +38,11 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
     () => process.env.NEXT_PUBLIC_SOLANA_RPC_URL || clusterApiUrl("devnet"),
     []
   )
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], [])
 
   return (
     <ConnectionProvider endpoint={endpoint}>
-      <WalletProvider wallets={[]}>
+      <WalletProvider wallets={wallets}>
         <WalletModalProvider>{children}</WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
