@@ -6,15 +6,14 @@ import { GlassCard, AnimatedBackground } from "@/components/layout/glass-card"
 import { Logo } from "@/components/layout/logo"
 import { BrandLockup } from "@/components/layout/brand-lockup"
 import { OrbitScene } from "@/components/layout/orbit-scene"
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
+import { motion, useScroll, useTransform } from "framer-motion"
 import Link from "next/link"
 import { useRef } from "react"
 import { api, formatUSD, type PricePoint } from "@/lib/api"
-import { LineChart, Newspaper, Activity, ArrowRight, TrendingUp, TrendingDown, PieChart, Landmark, Blocks, Mail } from "lucide-react"
+import { LineChart, Newspaper, Activity, ArrowRight, TrendingUp, TrendingDown, PieChart, Landmark, Blocks } from "lucide-react"
 import { IconBadge } from "@/components/layout/icon-badge"
 import { MaskRevealText } from "@/components/layout/mask-reveal-text"
 import { cn } from "@/lib/utils"
-import { useWallet } from "@solana/wallet-adapter-react"
 
 const features = [
   { icon: LineChart, title: "Price Direction Model", description: "An AI model reads gold's price action and calls the next move, every single day." },
@@ -48,9 +47,7 @@ export default function LandingPage() {
 
   const [price, setPrice] = useState<PricePoint[] | null>(null)
   const [livePrice, setLivePrice] = useState<number | null>(null)
-  const [contactStatus, setContactStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [navCondensed, setNavCondensed] = useState(false)
-  const { publicKey } = useWallet()
 
   useEffect(() => {
     const onScroll = () => setNavCondensed(window.scrollY > 80)
@@ -265,96 +262,6 @@ export default function LandingPage() {
               <ArrowRight className="ml-2 size-5" />
             </Link>
           </Button>
-        </motion.div>
-      </section>
-
-      {/* Contact */}
-      <section className="py-24 px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.96 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ type: "spring", stiffness: 110, damping: 16 }}
-          className="mx-auto max-w-xl"
-        >
-          <GlassCard className="text-center py-12 px-8 sm:px-12" noAnimation>
-            <div className="flex justify-center mb-5">
-              <div className="flex size-14 items-center justify-center rounded-full border-2 border-[#FF6B00]">
-                <Mail className="size-6 text-[#FF6B00]" strokeWidth={1.5} />
-              </div>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3 tracking-tight">
-              Have a <span className="text-[#FF6B00]">question</span>?
-            </h2>
-            <p className="text-[#94A3B8] mb-8 leading-relaxed">
-              Reach out directly and we'll get back to you.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                const form = e.currentTarget
-                const email = (form.elements.namedItem("email") as HTMLInputElement).value
-                const question = (form.elements.namedItem("question") as HTMLInputElement).value
-                const wallet = publicKey ? publicKey.toBase58() : "Not connected"
-                const body = `From: ${email}\nWallet: ${wallet}\n\n${question}`
-                window.location.href = `mailto:hajratahir17@gmail.com?subject=${encodeURIComponent(
-                  "AlphaTrade question"
-                )}&body=${encodeURIComponent(body)}`
-                setContactStatus("sent")
-                form.reset()
-              }}
-              className="flex flex-col gap-3 text-left"
-            >
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="Your email"
-                className="rounded-lg border border-[#2A2A2A] bg-[rgba(0,0,0,0.3)] px-4 py-3 text-sm text-white placeholder:text-[#94A3B8] outline-none focus:border-[#FF6B00] focus:shadow-[0_0_0_3px_rgba(255,107,0,0.15)] transition-all duration-200"
-              />
-              <textarea
-                name="question"
-                required
-                rows={3}
-                placeholder="Ask us anything..."
-                className="resize-none rounded-lg border border-[#2A2A2A] bg-[rgba(0,0,0,0.3)] px-4 py-3 text-sm text-white placeholder:text-[#94A3B8] outline-none focus:border-[#FF6B00] focus:shadow-[0_0_0_3px_rgba(255,107,0,0.15)] transition-all duration-200"
-              />
-              <Button
-                type="submit"
-                disabled={contactStatus === "sending"}
-                className="w-full bg-[#FF6B00] hover:bg-[#FF6B00]/80 glow-accent-sm px-6 py-5 h-auto disabled:opacity-60"
-              >
-                {contactStatus === "sending" ? "Sending..." : contactStatus === "sent" ? "Sent" : "Send message"}
-                <ArrowRight className="ml-1 size-4" />
-              </Button>
-            </form>
-            <AnimatePresence mode="wait">
-              {contactStatus === "sent" && (
-                <motion.p
-                  key="sent"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-4 text-sm text-[#10B981]"
-                >
-                  Thanks - your message is on its way.
-                </motion.p>
-              )}
-              {contactStatus === "error" && (
-                <motion.p
-                  key="error"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-4 text-sm text-[#F43F5E]"
-                >
-                  Something went wrong. Please try again.
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </GlassCard>
         </motion.div>
       </section>
 
