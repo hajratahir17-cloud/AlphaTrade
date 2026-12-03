@@ -66,13 +66,19 @@ export function SentimentCard() {
       ) : !report ? (
         <p className="text-sm text-muted-foreground">Loading real signal...</p>
       ) : (
-        <SentimentCardBody report={report} />
+        <SentimentCardBody report={report} hasSentimentAccess={hasSentimentAccess} />
       )}
     </GlassCard>
   )
 }
 
-function SentimentCardBody({ report }: { report: NonNullable<ReturnType<typeof useSignalReport>["report"]> }) {
+function SentimentCardBody({
+  report,
+  hasSentimentAccess,
+}: {
+  report: NonNullable<ReturnType<typeof useSignalReport>["report"]>
+  hasSentimentAccess: boolean
+}) {
   const [viewTimeframe, setViewTimeframe] = useState<ViewTimeframe>("nextday")
   const [showDetails, setShowDetails] = useState(false)
 
