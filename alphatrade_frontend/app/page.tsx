@@ -14,17 +14,7 @@ import { LineChart, Newspaper, Activity, ArrowRight, TrendingUp, TrendingDown, P
 import { IconBadge } from "@/components/layout/icon-badge"
 import { MaskRevealText } from "@/components/layout/mask-reveal-text"
 import { cn } from "@/lib/utils"
-import dynamic from "next/dynamic"
 import { useWallet } from "@solana/wallet-adapter-react"
-import { useRouter } from "next/navigation"
-
-// Wallet state can't be known during SSR, so this must be client-only -
-// otherwise the server markup ("Select Wallet") mismatches whatever the
-// client renders once a wallet session is detected, causing a hydration error.
-const WalletMultiButton = dynamic(
-  () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
-  { ssr: false }
-)
 
 const features = [
   { icon: LineChart, title: "Price Direction Model", description: "An AI model reads gold's price action and calls the next move, every single day." },
@@ -60,8 +50,7 @@ export default function LandingPage() {
   const [livePrice, setLivePrice] = useState<number | null>(null)
   const [contactStatus, setContactStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [navCondensed, setNavCondensed] = useState(false)
-  const { publicKey, connected } = useWallet()
-  const router = useRouter()
+  const { publicKey } = useWallet()
 
   useEffect(() => {
     const onScroll = () => setNavCondensed(window.scrollY > 80)
@@ -74,14 +63,6 @@ export default function LandingPage() {
     api.getPriceHistory(30).then(setPrice).catch(() => {})
     api.getLivePrice().then((r) => setLivePrice(r.price)).catch(() => {})
   }, [])
-
-  // As soon as a wallet connects - whether the user just clicked through
-  // the modal, or autoConnect silently restored a prior session - send
-  // them straight into the app. No separate "Launch App" click needed;
-  // connecting IS entering.
-  useEffect(() => {
-    if (connected) router.replace("/dashboard")
-  }, [connected, router])
 
   // Live price feed gives the real current tick; history's last close is
   // the %-change reference point, not what's shown as "current."
@@ -122,10 +103,9 @@ export default function LandingPage() {
               <Link href="/pricing" className="hidden sm:block text-sm font-medium text-[#94A3B8] hover:text-white transition-colors">
                 Pricing
               </Link>
-              <WalletMultiButton />
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Button asChild className="bg-[#FF6B00] hover:bg-[#FF6B00]/80 glow-accent-sm">
-                  <Link href="/dashboard">
+                  <Link href="/pricing">
                     Launch App
                     <ArrowRight className="ml-1 size-4" />
                   </Link>
@@ -280,7 +260,7 @@ export default function LandingPage() {
           className="flex justify-center mt-16"
         >
           <Button asChild size="lg" className="bg-[#FF6B00] hover:bg-[#FF6B00]/80 glow-accent-sm px-8 py-6 text-base">
-            <Link href="/dashboard">
+            <Link href="/pricing">
               Launch App
               <ArrowRight className="ml-2 size-5" />
             </Link>
