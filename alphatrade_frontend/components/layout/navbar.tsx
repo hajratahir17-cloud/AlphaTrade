@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { useEffect, useRef, useState } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { useWallet } from "@solana/wallet-adapter-react"
 import { api, type AppNotification } from "@/lib/api"
 import { useWalletAuth } from "@/lib/use-wallet-auth"
@@ -17,7 +17,6 @@ import {
   Wifi,
   Wallet,
   TrendingUp,
-  Search,
   Bell,
   X,
   Bot,
@@ -48,7 +47,6 @@ interface Alert {
 
 export function Navbar() {
   const pathname = usePathname()
-  const router = useRouter()
   const { publicKey } = useWallet()
   const wallet = publicKey?.toBase58() ?? null
   const { ensureAuthenticated } = useWalletAuth()
@@ -57,10 +55,7 @@ export function Navbar() {
   const [isLive, setIsLive] = useState(false)
   const [alerts, setAlerts] = useState<Alert[]>([])
   const [userNotifications, setUserNotifications] = useState<AppNotification[]>([])
-  const [showSearch, setShowSearch] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const fetchPrice = () => {
@@ -136,19 +131,6 @@ export function Navbar() {
       .catch(() => {})
   }
 
-  useEffect(() => {
-    if (showSearch) searchRef.current?.focus()
-  }, [showSearch])
-
-  const filteredPages = navItems.filter((item) =>
-    item.label.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const goToPage = (href: string) => {
-    router.push(href)
-    setShowSearch(false)
-    setSearchQuery("")
-  }
 
   return (
     <motion.header
@@ -242,62 +224,13 @@ export function Navbar() {
               app header, instead of only surfacing inside the trade modal. */}
           <WalletMultiButton />
 
-          {/* Search */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => { setShowSearch((v) => !v); setShowNotifications(false) }}
-              className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-white hover:bg-[rgba(255,255,255,0.06)] transition-colors"
-            >
-              <Search className="size-4" />
-            </button>
-            <AnimatePresence>
-              {showSearch && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 mt-2 w-64 rounded-xl border border-[#2A2A2A] bg-[#141414] p-2 shadow-xl"
-                  style={{ backdropFilter: "blur(24px)" }}
-                >
-                  <input
-                    ref={searchRef}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && filteredPages.length > 0) goToPage(filteredPages[0].href)
-                      if (e.key === "Escape") setShowSearch(false)
-                    }}
-                    placeholder="Jump to a page..."
-                    className="w-full h-8 px-2 mb-1 rounded-md bg-[#1A1A1A] border border-[#2A2A2A] text-white text-sm focus:border-[#FF6B00]/50 focus:outline-none"
-                  />
-                  {filteredPages.map((item) => (
-                    <button
-                      key={item.href}
-                      type="button"
-                      onClick={() => goToPage(item.href)}
-                      className="flex w-full items-center gap-2 px-2 py-1.5 rounded-md text-sm text-white/80 hover:text-white hover:bg-[rgba(255,255,255,0.06)]"
-                    >
-                      <item.icon className="size-3.5 text-muted-foreground" />
-                      {item.label}
-                    </button>
-                  ))}
-                  {filteredPages.length === 0 && (
-                    <p className="px-2 py-1.5 text-xs text-muted-foreground">No pages match.</p>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
           {/* Notifications - system alerts (crisis mode/signal health, global)
               plus this wallet's own inbox (automated-trade confirmations
               and triggered custom alerts) */}
           <div className="relative">
             <button
               type="button"
-              onClick={() => { setShowNotifications((v) => !v); setShowSearch(false) }}
+              onClick={() => setShowNotifications((v) => !v)}
               className="relative flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-white hover:bg-[rgba(255,255,255,0.06)] transition-colors"
             >
               <Bell className="size-4" />
