@@ -20,7 +20,8 @@ const TIMEFRAME_OPTIONS: { key: ViewTimeframe; label: string }[] = [
 
 export function SentimentCard() {
   const { report, error } = useSignalReport()
-  const { publicKey } = useWallet()
+  const { publicKey, connected } = useWallet()
+  const isConnected = connected || !!publicKey
 
   // /api/signal has no tier gating of its own (it serves several
   // BASIC-tier consumers too - the chart, the risk gauge, etc.), so the
@@ -29,11 +30,13 @@ export function SentimentCard() {
   const [tier, setTier] = useState<"NONE" | "BASIC" | "PRO" | "PREMIUM" | null>(null)
   useEffect(() => {
     if (!publicKey) {
-      setTier(null)
+      // Only clear a resolved tier on a genuine disconnect, not a momentary
+      // publicKey flicker while `connected` is still true.
+      if (!isConnected) setTier(null)
       return
     }
     api.getSubscription(publicKey.toBase58()).then((s) => setTier(s.tier)).catch(() => {})
-  }, [publicKey])
+  }, [publicKey, isConnected])
   const hasSentimentAccess = tier === "PRO" || tier === "PREMIUM"
 
   return (

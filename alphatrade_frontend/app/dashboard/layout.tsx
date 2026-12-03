@@ -29,11 +29,14 @@ export default function DashboardLayout({
   const [tier, setTier] = useState<"NONE" | "BASIC" | "PRO" | "PREMIUM" | null>(null)
   useEffect(() => {
     if (!publicKey) {
-      setTier(null)
+      // Only clear a resolved tier on a genuine disconnect, not a momentary
+      // publicKey flicker while `connected` is still true - otherwise a
+      // brief flicker drops the user back to the loading screen mid-session.
+      if (!isConnected) setTier(null)
       return
     }
     api.getSubscription(publicKey.toBase58()).then((s) => setTier(s.tier)).catch(() => {})
-  }, [publicKey])
+  }, [publicKey, isConnected])
 
   useEffect(() => {
     if (tier === "NONE") router.replace("/pricing")
