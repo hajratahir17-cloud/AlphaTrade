@@ -32,6 +32,22 @@ export default function DashboardLayout({
     if (tier === "NONE") router.replace("/pricing")
   }, [tier, router])
 
+  // Trap the browser Back button once genuinely inside the app (same
+  // pattern used by banking/trading apps) - a logged-in session should
+  // only ever be exited via the explicit Disconnect action, never by
+  // accidentally navigating backward out of it. Every "back" press just
+  // re-pushes the current URL, so the user stays put.
+  const trapped = connected && tier !== null && tier !== "NONE"
+  useEffect(() => {
+    if (!trapped) return
+    window.history.pushState(null, "", window.location.href)
+    const onPopState = () => {
+      window.history.pushState(null, "", window.location.href)
+    }
+    window.addEventListener("popstate", onPopState)
+    return () => window.removeEventListener("popstate", onPopState)
+  }, [trapped])
+
   // The wallet provider has autoConnect enabled, so a returning user's
   // wallet reconnects silently a moment after mount - give that a brief
   // grace period before deciding "not connected" and bouncing them back
