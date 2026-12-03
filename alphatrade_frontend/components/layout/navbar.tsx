@@ -3,7 +3,7 @@
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useWallet } from "@solana/wallet-adapter-react"
 import { api, type AppNotification } from "@/lib/api"
 import { useWalletAuth } from "@/lib/use-wallet-auth"
@@ -20,6 +20,7 @@ import {
   Bell,
   X,
   Bot,
+  LogOut,
 } from "lucide-react"
 
 // Solana wallet connect/account button, themed via .wallet-adapter-button
@@ -47,7 +48,8 @@ interface Alert {
 
 export function Navbar() {
   const pathname = usePathname()
-  const { publicKey } = useWallet()
+  const { publicKey, connected, disconnect } = useWallet()
+  const router = useRouter()
   const wallet = publicKey?.toBase58() ?? null
   const { ensureAuthenticated } = useWalletAuth()
   const [ticker, setTicker] = useState<{ price: number; changePct: number } | null>(null)
@@ -223,6 +225,24 @@ export function Navbar() {
               no separate login. Persistent here like any real fintech/web3
               app header, instead of only surfacing inside the trade modal. */}
           <WalletMultiButton />
+
+          {/* Explicit, guaranteed-to-work disconnect - doesn't rely on the
+              wallet-adapter library's own dropdown menu, which some wallet
+              extensions (notably Solflare in some setups) don't reliably
+              open/respond to. Always does the same two things directly:
+              disconnect the adapter, then leave the app. */}
+          {connected && (
+            <button
+              type="button"
+              onClick={() => {
+                disconnect().finally(() => router.push("/"))
+              }}
+              title="Disconnect wallet"
+              className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-[#F43F5E] hover:bg-[rgba(244,63,94,0.1)] transition-colors"
+            >
+              <LogOut className="size-4" />
+            </button>
+          )}
 
           {/* Notifications - system alerts (crisis mode/signal health, global)
               plus this wallet's own inbox (automated-trade confirmations
