@@ -1,8 +1,10 @@
 ﻿"use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useWallet } from "@solana/wallet-adapter-react"
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/layout/glass-card"
 import { useSignalReport } from "@/lib/use-signal-report"
+import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { TrendingUp, TrendingDown, Zap, ChevronDown } from "lucide-react"
 import { motion } from "framer-motion"
@@ -18,6 +20,21 @@ const TIMEFRAME_OPTIONS: { key: ViewTimeframe; label: string }[] = [
 
 export function SentimentCard() {
   const { report, error } = useSignalReport()
+  const { publicKey } = useWallet()
+
+  // /api/signal has no tier gating of its own (it serves several
+  // BASIC-tier consumers too - the chart, the risk gauge, etc.), so the
+  // sentiment section specifically is gated here on the client instead -
+  // sentiment analysis is a PRO+ feature per the pricing tiers.
+  const [tier, setTier] = useState<"NONE" | "BASIC" | "PRO" | "PREMIUM" | null>(null)
+  useEffect(() => {
+    if (!publicKey) {
+      setTier(null)
+      return
+    }
+    api.getSubscription(publicKey.toBase58()).then((s) => setTier(s.tier)).catch(() => {})
+  }, [publicKey])
+  const hasSentimentAccess = tier === "PRO" || tier === "PREMIUM"
 
   return (
     <GlassCard delay={1} className="font-mono">
@@ -272,7 +289,7 @@ function SentimentCardBody({ report }: { report: NonNullable<ReturnType<typeof u
       {/* Sentiment Analysis - informational only, does not drive the decision above.
           An honest re-test found news sentiment has no real directional edge, so
           it's shown here purely as what the news is saying, not as a trade signal. */}
-      {report.sentiment && (
+      {report.sentiment && hasSentimentAccess && (
         <div className="border-t border-[#2A2A2A] mt-4 pt-3">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-2">
             <span>SENTIMENT ANALYSIS (informational, not a trade signal)</span>
