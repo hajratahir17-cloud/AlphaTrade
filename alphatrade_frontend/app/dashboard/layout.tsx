@@ -5,14 +5,32 @@ import { useRouter } from "next/navigation"
 import { useWallet } from "@solana/wallet-adapter-react"
 import { Navbar } from "@/components/layout/navbar"
 import { AnimatedBackground } from "@/components/layout/glass-card"
+import { api } from "@/lib/api"
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const { connected, connecting } = useWallet()
+  const { publicKey, connected, connecting } = useWallet()
   const router = useRouter()
+
+  // No subscription = no entry, even with a connected wallet. Checked
+  // once per wallet, right here in the shared layout, so every page
+  // under /dashboard is covered by a single gate instead of relying on
+  // each page to remember to check for itself.
+  const [tier, setTier] = useState<"NONE" | "BASIC" | "PRO" | "PREMIUM" | null>(null)
+  useEffect(() => {
+    if (!publicKey) {
+      setTier(null)
+      return
+    }
+    api.getSubscription(publicKey.toBase58()).then((s) => setTier(s.tier)).catch(() => {})
+  }, [publicKey])
+
+  useEffect(() => {
+    if (tier === "NONE") router.replace("/pricing")
+  }, [tier, router])
 
   // The wallet provider has autoConnect enabled, so a returning user's
   // wallet reconnects silently a moment after mount - give that a brief
@@ -53,6 +71,17 @@ export default function DashboardLayout({
       <div className="min-h-screen flex items-center justify-center relative">
         <AnimatedBackground static />
         <p className="text-sm text-muted-foreground relative z-10">Connect your wallet to continue...</p>
+      </div>
+    )
+  }
+
+  if (tier === null || tier === "NONE") {
+    return (
+      <div className="min-h-screen flex items-center justify-center relative">
+        <AnimatedBackground static />
+        <p className="text-sm text-muted-foreground relative z-10">
+          {tier === "NONE" ? "A subscription is required - redirecting to pricing..." : "Checking subscription..."}
+        </p>
       </div>
     )
   }
