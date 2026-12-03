@@ -143,6 +143,14 @@ export function ManualTradePanel() {
   // Available base for the slider: cash when buying, current gold value when selling.
   const available = side === "BUY" ? portfolio.cash : portfolio.gold_value
   const usdAmount = (available * percent) / 100
+  // Standard gold lot size: 1 lot = 100 troy oz (same convention used by
+  // COMEX futures and most retail gold CFD brokers). Trading itself still
+  // runs in USD/oz under the hood (the API, the on-chain swap) - this is
+  // purely how the size is displayed/entered, converted back to USD via
+  // the live price for the actual trade.
+  const GOLD_LOT_SIZE_OZ = 100
+  const goldOunces = portfolio.current_price > 0 ? usdAmount / portfolio.current_price : 0
+  const lots = goldOunces / GOLD_LOT_SIZE_OZ
 
   const handleSubmit = () => {
     if (usdAmount <= 0 || !wallet || !publicKey) return
@@ -509,10 +517,13 @@ export function ManualTradePanel() {
 
       {/* Amount */}
       <div className="glass-subtle rounded-xl p-4">
-        <div className="flex items-baseline justify-between mb-3">
-          <span className="text-2xl font-bold font-mono">{formatUSD(usdAmount)}</span>
+        <div className="flex items-baseline justify-between mb-1">
+          <span className="text-2xl font-bold font-mono">{lots.toFixed(2)} lots</span>
           <span className="text-xs text-muted-foreground">{percent}%</span>
         </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          {goldOunces.toFixed(2)} oz &middot; {formatUSD(usdAmount)}
+        </p>
         <input
           type="range"
           min={0}
