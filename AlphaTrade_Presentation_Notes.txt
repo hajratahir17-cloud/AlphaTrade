@@ -1,0 +1,148 @@
+ALPHATRADE — PROJECT OVERVIEW FOR PRESENTATION
+================================================
+
+1. WHAT IS ALPHATRADE?
+-----------------------
+AlphaTrade is an AI-powered gold (XAU/USD) trading signal platform. It combines:
+- Real, validated machine learning models that predict gold price direction
+- A news sentiment analysis engine
+- A fully autonomous (but simulated/paper) automated trading bot
+- A real Solana blockchain smart contract for subscriptions, payments, and
+  an on-chain audit trail of trades
+- A live, deployed web app anyone can use
+
+It is NOT a toy demo with fake/mock data. Every prediction, every price, every
+trade shown is computed from real market data and real trained models.
+
+2. THE CORE PROBLEM IT SOLVES
+-------------------------------
+Retail traders don't have access to validated, backtested trading signals.
+Most "AI trading" products online are unverified black boxes with no proof
+their predictions actually work. AlphaTrade's core principle is HONESTY:
+every claim about model accuracy is backed by real backtests, and anything
+that was tested and found NOT to work is explicitly disclosed, not hidden.
+
+3. SYSTEM ARCHITECTURE (3 layers)
+-----------------------------------
+A) FRONTEND — Next.js 16 (React) web app
+   - Dashboard with live gold price chart (candlesticks, real data)
+   - Portfolio tracking, manual trade panel, automated trading page
+   - Solana wallet connection (Phantom/Solflare) — wallet IS the user account,
+     no separate login/signup system needed
+   - Pricing page with 3 subscription tiers
+
+B) BACKEND — Python FastAPI server
+   - Loads several trained ML models (XGBoost, Random Forest) to generate
+     price-direction predictions at multiple time horizons
+   - Fetches live gold price data, macro-economic data (DXY, yields, CPI),
+     and news headlines
+   - Runs a news sentiment analysis pipeline (NewsAPI + FinBERT)
+   - Hosts the automated trading engine (see section 6)
+   - Deployed on a real cloud server (AWS EC2), reachable over HTTPS
+
+C) BLOCKCHAIN — Solana smart contract (written in Rust/Anchor)
+   - Handles subscription payments (Basic/Pro/Premium tiers) — real on-chain
+     SOL payments, 30-day subscriptions, tracked on-chain
+   - An AMM (AutomatedMarketMaker) swap pool: users can swap SOL <-> xGOLD
+     (a custom SPL token representing gold) with real devnet transactions
+   - Records every manual trade as a permanent, immutable, user-signed
+     on-chain record (an audit trail nobody — including the developer — can
+     alter after the fact)
+   - Deployed live on Solana devnet, with a real program address
+
+4. THE AI MODELS — WHAT WORKS AND WHAT DOESN'T (full honesty)
+-----------------------------------------------------------------
+VALIDATED, ACTUALLY USED MODELS:
+- Next-Day price direction model (XGBoost) — the main daily signal shown
+  on the dashboard
+- Multi-horizon Random Forest models (5-day, 21-day predictions)
+- 1-Hour trend-following model — profit factor 1.32-1.63 in real
+  out-of-sample testing — the one validated short-term-ish strategy
+- Volatility regime model, London breakout model — supporting signals
+- News sentiment model (FinBERT) — informational only, explicitly NOT
+  used to drive trade decisions (an honest re-test found news sentiment
+  alone has no proven directional trading edge)
+
+HONESTLY TESTED AND REJECTED:
+- 5-minute, 15-minute, and 30-minute direction prediction — SIX different
+  exit/stop-loss strategies were independently tested on these timeframes.
+  All six lost money once real trading costs were included. This is
+  explicitly disclosed in the app, not hidden — these short-term predictions
+  are shown as informational only and are NEVER used for actual automated
+  trading decisions.
+
+Why disclose failures at all? Because a trading product that only shows
+you its wins and hides its losses cannot be trusted. This is a deliberate
+design philosophy of the whole project.
+
+5. SUBSCRIPTION TIERS (real on-chain payments)
+--------------------------------------------------
+- BASIC ($19/mo, 0.12 SOL on devnet) — manual trading + predictions
+- PRO ($49/mo, 0.3 SOL) — Basic + news sentiment analysis + price alerts
+- PREMIUM ($99/mo, 0.6 SOL) — Pro + fully automated trading bot
+Priced using a real Good-Better-Best (GBB) SaaS pricing methodology, not
+arbitrary numbers.
+
+6. AUTOMATED TRADING — HOW IT WORKS AND WHY IT'S SAFE
+-----------------------------------------------------------
+This is a key architectural point worth explaining clearly:
+
+- When a user turns on automated trading, the bot checks the model's signal
+  on a schedule (hourly, daily, or every few minutes depending on the
+  chosen strategy) and, if confidence is high enough, EXECUTES the trade
+  immediately — fully autonomously, no human approval step, no "confirm
+  this trade?" popup.
+- CRITICAL: this bot only ever trades a SIMULATED PAPER ACCOUNT — a fake
+  $100,000 starting balance stored as two numbers (cash, gold_units) in a
+  file on the server. No real money, no blockchain transaction, no wallet
+  signature is ever involved in an automated trade. It's exactly like a
+  video game's save file tracking in-game currency.
+- This is precisely why full autonomy is safe here: because nothing real
+  is ever at risk. The backend server NEVER holds the user's private key
+  and can never sign a real blockchain transaction on their behalf.
+- Only when the USER manually clicks Buy/Sell themselves does a real
+  transaction happen — and that requires their own wallet app to pop up
+  and ask them to personally approve/sign it (protected by their own
+  password/PIN/biometric). The backend has no access to that process.
+- A kill switch / safety cap ensures even the simulated account can never
+  risk more than its original starting value on any single trade, no
+  matter how much simulated profit has accumulated.
+- New feature: every time the bot executes a simulated trade, the user
+  gets a notification telling them the model found this signal confident
+  enough to act on, and that they're welcome to place the same trade
+  manually, for real, with their own wallet, if they choose to.
+
+7. DEPLOYMENT (real, live, production infrastructure)
+-----------------------------------------------------------
+- Backend + frontend deployed together on an AWS EC2 virtual machine
+  (Ubuntu server), running as managed background services (systemd)
+- Nginx reverse proxy routes traffic to both services under one domain
+- Real HTTPS certificate (Let's Encrypt) — not a fake/self-signed cert,
+  works correctly on any device/browser with no security warnings
+- A real custom domain pointing to the server
+- The Solana program is deployed live on devnet with a real, permanent
+  program address
+
+8. WHY THIS PROJECT IS TECHNICALLY SUBSTANTIAL
+----------------------------------------------------
+- Real trained ML models (not hardcoded/fake predictions)
+- Real backtesting discipline: walk-forward validation, no-lookahead bias,
+  real trading-cost modeling — and the willingness to report negative
+  results honestly
+- A real deployed Solana smart contract (Rust/Anchor) handling real SOL
+  payments, a working AMM, and an immutable on-chain audit trail
+- A real cloud deployment anyone in the world can access and test, with
+  real HTTPS security
+- A thoughtful safety architecture around autonomous trading that
+  correctly separates "simulated, can be fully autonomous" from "real
+  funds, always requires explicit human signature"
+
+9. KEY NUMBERS TO MENTION
+------------------------------
+- 1-Hour trend model: profit factor 1.32 (full period), 1.63 (genuine
+  out-of-sample second half) — the one validated short-horizon strategy
+- Monthly Macro profile: 64.59% win rate, Sharpe 6.35 — strongest track
+  record of the four automated strategies
+- Weekly Swing profile: 55.88% win rate, Sharpe 2.94
+- Six separately tested exit strategies for 5/15/30-min predictions, all
+  unprofitable net of real costs — an example of rigorous, honest testing

@@ -1,0 +1,65 @@
+ALPHATRADE — SIMPLE EXPLANATION
+===================================
+
+WHAT IS IT?
+-----------
+AlphaTrade is a website that predicts whether the price of gold will go
+UP or DOWN. It also has a robot (bot) that can trade gold automatically
+using fake/practice money, and it uses real blockchain technology
+(Solana) for payments.
+
+Think of it like: a smart weather app, but instead of predicting rain,
+it predicts gold prices — and it's honest about when its predictions
+don't work well.
+
+THE 3 MAIN PARTS
+-----------------
+1. The Website (what you see and click)
+2. The Brain (AI that predicts gold prices, runs on a server)
+3. The Blockchain (handles payments and keeps permanent records)
+
+HOW DOES IT PREDICT GOLD PRICES?
+---------------------------------
+I trained AI models on years of real gold price data. The best one
+predicts "tomorrow's price direction" and has been tested properly —
+not just guessed.
+
+I also tried predicting very short-term (5 minutes, 15 minutes, 30
+minutes) but after honest testing, those didn't actually make money
+once real trading fees were included. So I show that too — I don't
+hide the parts that didn't work. That's the honest part of the project.
+
+WHAT DOES THE "AUTOMATED BOT" DO?
+-----------------------------------
+If a user turns it on, the bot checks the prediction and buys/sells
+gold BY ITSELF — no clicking needed.
+
+Important: this only happens with FAKE practice money (like a game),
+not real money. So there's zero risk. It's there to show "if this bot
+traded for real, here's what would have happened."
+
+If a user wants to actually trade with REAL money, they have to click
+Buy/Sell themselves and approve it with their own wallet. The bot can
+never touch real money — only the user can.
+
+WHERE DOES THE BLOCKCHAIN COME IN?
+-------------------------------------
+Users pay for subscriptions (Basic/Pro/Premium) using real crypto
+payments through Solana. Every real trade a user makes is also saved
+permanently on the blockchain — like a receipt nobody can ever erase
+or fake afterward.
+
+IS IT ACTUALLY DEPLOYED/LIVE?
+---------------------------------
+Yes. It's running on a real cloud server, with a real website link,
+with proper security (HTTPS lock icon), that anyone can open and use
+right now — not just running on my laptop.
+
+WHY IS THIS A GOOD PROJECT?
+-------------------------------
+- Real AI models, properly tested, not faked
+- Honest about what works and what doesn't
+- Real blockchain payments and permanent trade records
+- Actually deployed and usable by anyone, not just a local demo
+- Thought carefully about safety: the bot can act freely because it's
+  fake money, but real money always needs the user's own approval

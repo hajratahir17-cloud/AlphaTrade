@@ -1,0 +1,128 @@
+ALPHATRADE — PITCH CONTENT (SLIDE BY SLIDE)
+================================================
+Simple, professional wording, third person throughout.
+Each heading below = one slide. Keep each bullet short when speaking -
+these are talking points, not sentences to read word-for-word.
+
+SLIDE 1 — TITLE
+------------------
+AlphaTrade
+AI-Powered Gold Trading Platform with Blockchain Integration
+[Name, department, supervisor]
+
+SLIDE 2 — INTRODUCTION
+--------------------------
+- Gold remains one of the most widely traded assets in the world, valued
+  for its stability and role as a hedge against inflation and market
+  uncertainty
+- Despite its popularity, individual traders rarely have access to the
+  kind of predictive tools and automated systems used by large
+  institutions
+- AlphaTrade was developed to close this gap: an integrated platform
+  that brings together artificial intelligence, automated trading, and
+  blockchain technology in a single, accessible system
+
+SLIDE 3 — PROBLEM STATEMENT
+--------------------------------
+- Individual traders lack access to reliable, data-driven price
+  prediction tools for gold trading
+- Existing "AI trading" platforms are largely closed systems, offering
+  no transparency into how their predictions are generated or whether
+  they are genuinely effective
+- Subscription and payment systems used by such platforms are typically
+  centralized, leaving users with no verifiable record of their
+  transactions
+- There is a clear need for a trading platform that is data-driven,
+  transparent, and verifiable at every stage - from prediction to
+  payment to trade execution
+
+SLIDE 4 — OBJECTIVES
+-------------------------
+- Build and train machine learning models capable of predicting gold
+  price direction
+- Design an automated trading system that acts on these predictions
+- Integrate blockchain technology to provide secure, transparent
+  payments and permanent trade records
+- Deploy the complete system as a live, publicly accessible web
+  application
+
+SLIDE 5 — PROPOSED SYSTEM
+------------------------------
+- A single platform combining:
+  1. AI-based price prediction
+  2. An automated trading engine
+  3. Blockchain-based payments and records
+  4. A modern web dashboard
+- Users connect a crypto wallet to access the platform, removing the
+  need for a separate account or password system
+
+SLIDE 6 — SYSTEM ARCHITECTURE
+----------------------------------
+Three layers:
+  1. Frontend - Next.js web application (dashboard, charts, trading UI)
+  2. Backend - Python server (AI models, data pipeline, trading engine)
+  3. Blockchain - Solana smart contract (payments, swaps, trade records)
+
+[Draw a simple block diagram: Frontend <-> Backend <-> Blockchain]
+
+SLIDE 7 — TECHNOLOGY STACK
+-------------------------------
+- Frontend: Next.js, React, TypeScript, Tailwind CSS
+- Backend: Python, FastAPI, scikit-learn, XGBoost
+- Blockchain: Solana, Rust, Anchor framework
+- Deployment: AWS cloud server, Nginx, HTTPS/SSL
+
+SLIDE 8 — KEY FEATURES
+---------------------------
+- Real-time gold price dashboard with live charts
+- AI-generated next-day price direction predictions
+- News sentiment analysis for additional market context
+- Automated trading bot operating on a practice/simulated account
+- Manual trading with real on-chain wallet transactions
+- Three-tier subscription system (Basic, Pro, Premium)
+- Permanent, on-chain record of every trade
+
+SLIDE 9 — BLOCKCHAIN INTEGRATION
+-------------------------------------
+- Subscription payments made directly in SOL (cryptocurrency)
+- A built-in swap feature to exchange SOL for gold-backed tokens
+- Every trade is permanently recorded on the blockchain - a tamper-proof
+  record that cannot be altered afterward
+- Deployed live on the Solana network
+
+SLIDE 10 — AUTOMATED TRADING
+---------------------------------
+- Users can enable a bot that trades automatically based on the AI model
+- The bot operates on a practice/simulated account, allowing users to
+  observe real performance with zero financial risk
+- Real trades always require the user's own wallet approval, ensuring
+  full user control is preserved at all times
+
+SLIDE 11 — DEPLOYMENT
+--------------------------
+- Hosted on a live cloud server (AWS)
+- Secured with HTTPS encryption
+- Accessible publicly through a real domain name
+- Fully operational end-to-end: frontend, backend, and blockchain
+  components all running live
+
+SLIDE 12 — RESULTS
+-----------------------
+- Multiple price-prediction models successfully trained and validated
+- Best-performing strategy achieved strong risk-adjusted returns in
+  testing (Sharpe ratio above 6)
+- Smart contract successfully deployed and tested on Solana
+- Full system deployed and fully operational
+
+SLIDE 13 — CONCLUSION
+--------------------------
+- AlphaTrade demonstrates a complete, working integration of artificial
+  intelligence, automated trading, and blockchain technology
+- It stands as a real, deployed, end-to-end fintech application
+- The system was built with a strong focus on security, user control,
+  and transparency
+
+SLIDE 14 — THANK YOU / QUESTIONS
+-------------------------------------
+Thank you.
+Questions?

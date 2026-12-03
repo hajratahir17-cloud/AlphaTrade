@@ -1,0 +1,131 @@
+ALPHATRADE — PRESENTATION NOTES (FOR PANEL / SUPERVISOR)
+=============================================================
+
+1. PROJECT OVERVIEW
+--------------------
+AlphaTrade is a full-stack financial technology platform that generates
+AI-driven price-direction predictions for gold (XAU/USD), combined with
+an autonomous paper-trading engine and a Solana blockchain layer for
+subscription payments and on-chain trade verification.
+
+The project spans three disciplines: applied machine learning (price
+prediction, model validation), full-stack software engineering (web
+application, cloud deployment), and blockchain development (smart
+contract design and deployment).
+
+2. PROBLEM STATEMENT
+----------------------
+Retail-facing "AI trading" products rarely publish verifiable evidence
+that their models work. This project's core objective was to build a
+system where every predictive claim is backed by rigorous, reproducible
+backtesting — including transparent disclosure of approaches that were
+tested and found not to be profitable, rather than presenting only
+favourable results.
+
+3. SYSTEM ARCHITECTURE
+-------------------------
+The system consists of three integrated layers:
+
+  a) Presentation layer — a Next.js (React) web application providing
+     real-time price charts, portfolio management, and wallet-based
+     authentication (the user's Solana wallet serves as their account,
+     removing the need for a separate credential system).
+
+  b) Application layer — a Python (FastAPI) backend that serves trained
+     machine learning models, aggregates live market and macroeconomic
+     data, performs news-sentiment analysis, and hosts the automated
+     trading engine.
+
+  c) Blockchain layer — a smart contract written in Rust using the
+     Anchor framework, deployed on the Solana network, handling
+     subscription payments, an automated market-making swap pool, and
+     an immutable on-chain record of user-authorised trades.
+
+4. METHODOLOGY AND MODEL VALIDATION
+----------------------------------------
+Several supervised learning models (gradient-boosted trees and random
+forests) were trained on historical gold price and macroeconomic data to
+produce next-day and multi-horizon direction forecasts. Model evaluation
+followed a walk-forward validation methodology with strict no-lookahead
+constraints, and profitability was assessed net of realistic transaction
+costs rather than on gross accuracy alone.
+
+A notable methodological outcome: six independently designed exit and
+stop-loss strategies were evaluated for short-horizon (5, 15, and
+30-minute) prediction. All six failed to produce net profitability once
+realistic trading costs were applied. This result is disclosed explicitly
+within the application itself, and these short-horizon predictions are
+excluded from the automated trading logic entirely — they are presented
+to the user as informational only. This disclosure reflects the
+project's design principle that negative results are reported with the
+same rigour as positive ones.
+
+By contrast, a one-hour trend-following model was validated with a
+profit factor of 1.32 across the full test period, strengthening to 1.63
+in a genuinely held-out, out-of-sample second-half evaluation — the
+strongest validated short-horizon result in the project.
+
+5. AUTOMATED TRADING: DESIGN RATIONALE
+--------------------------------------------
+A central design decision in this project concerns the boundary between
+autonomous decision-making and custodial safety. The automated trading
+engine operates entirely on a simulated ledger — a paper-trading account
+with no connection to real funds or blockchain transactions. This
+architectural choice permits full autonomy (the system executes trades
+without requiring per-trade user confirmation) precisely because no real
+asset is ever at risk.
+
+Conversely, any transaction involving real assets requires an explicit,
+user-signed transaction through their own wallet; the backend system at
+no point holds or has access to the user's private key. This separation
+— simulated accounts may act autonomously, real assets always require
+explicit human authorisation — was a deliberate safety design decision,
+not an incidental limitation.
+
+6. BLOCKCHAIN COMPONENT
+---------------------------
+The Solana smart contract, developed in Rust using the Anchor framework,
+implements:
+  - A three-tier subscription system with on-chain SOL payments and
+    time-bound access control
+  - A constant-product automated market maker enabling SOL/xGOLD token
+    swaps
+  - An immutable, per-user on-chain audit trail of manually authorised
+    trades, providing verifiable proof of trading activity independent
+    of the application's own database
+
+The contract is deployed and operational on the Solana devnet, with
+event logging implemented for all state-changing instructions to
+support downstream monitoring and verification.
+
+7. DEPLOYMENT
+----------------
+The complete system — frontend, backend, and supporting infrastructure
+— is deployed on a cloud virtual machine (AWS EC2), managed via systemd
+services behind an Nginx reverse proxy, secured with a valid TLS
+certificate (Let's Encrypt), and accessible via a public domain. This
+represents a production-style deployment rather than a local or
+offline demonstration.
+
+8. SUMMARY OF CONTRIBUTIONS
+-------------------------------
+  - Trained and rigorously validated multiple time-horizon prediction
+    models, with transparent reporting of both successful and
+    unsuccessful approaches
+  - Designed and implemented a safety-conscious autonomous trading
+    architecture that cleanly separates simulated and real-asset
+    operations
+  - Developed and deployed a functioning Solana smart contract covering
+    payments, an AMM, and an on-chain audit trail
+  - Delivered a fully deployed, publicly accessible, production-style
+    web application integrating all of the above
+
+9. KEY RESULTS TO CITE
+---------------------------
+  - One-hour trend model: profit factor 1.32 (full period), 1.63
+    (out-of-sample)
+  - Monthly macro strategy: 64.59% win rate, Sharpe ratio 6.35
+  - Weekly swing strategy: 55.88% win rate, Sharpe ratio 2.94
+  - Six independently tested short-horizon exit strategies, all found
+    unprofitable net of costs — reported as a negative result, not
+    concealed
